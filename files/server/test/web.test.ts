@@ -45,6 +45,24 @@ describe('serving the built web app', () => {
     expect(index.headers['x-frame-options']).toBe('DENY');
   });
 
+  it('sends no CSP on a 304, so a cached page keeps its own policy', async () => {
+    const first = await ctx.app.inject({
+      method: 'GET',
+      url: '/notes',
+      headers: { accept: 'text/html' },
+    });
+    const etag = String(first.headers.etag);
+    const revalidated = await ctx.app.inject({
+      method: 'GET',
+      url: '/notes',
+      headers: { accept: 'text/html', 'if-none-match': etag },
+    });
+
+    expect(revalidated.statusCode).toBe(304);
+    expect(revalidated.headers['content-security-policy']).toBeUndefined();
+    expect(revalidated.headers['x-content-type-options']).toBe('nosniff');
+  });
+
   it('falls back to index.html for client-side routes', async () => {
     const response = await ctx.app.inject({
       method: 'GET',

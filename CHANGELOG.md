@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-10
+
+_Not verified on the publishing machine: data=volume, docker=run: Docker >=24; data=local, docker=full: Docker >=24._
+
+- Send no CSP on 304 responses, so a revalidated cached index.html keeps its page policy instead of the API one (which blanked the app on reload).
+
 ## 1.2.0 — 2026-11-23
 
 _Not verified on the publishing machine: data=volume, docker=run: Docker >=24; data=local, docker=full: Docker >=24._

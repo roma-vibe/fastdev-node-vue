@@ -48,6 +48,9 @@ export function registerSecurityHeaders(
   app.addHook('onSend', async (_request, reply, payload) => {
     reply.headers(COMMON_HEADERS);
     if (options.hsts) reply.header('strict-transport-security', 'max-age=31536000');
+    // A 304 has no content type, and browsers merge its headers into the cached response: sending
+    // the API policy here would replace the page policy of a cached index.html and block its assets.
+    if (reply.statusCode === 304) return payload;
     const contentType = String(reply.getHeader('content-type') ?? '');
     reply.header(
       'content-security-policy',
